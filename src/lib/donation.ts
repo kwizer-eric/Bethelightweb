@@ -1,3 +1,5 @@
+import { sendDonationNotify } from './emailApi'
+
 export type DonationFrequency = 'one-time' | 'monthly'
 
 export interface DonationPayload {
@@ -57,5 +59,21 @@ export function getDonationProvider(): DonationProvider {
 }
 
 export async function submitDonation(payload: DonationPayload): Promise<DonationResult> {
-  return activeProvider.submit(payload)
+  const result = await activeProvider.submit(payload)
+  if (result.success) {
+    void sendDonationNotify({
+      amount: payload.amount,
+      currency: payload.currency,
+      frequency: payload.frequency,
+      firstName: payload.firstName,
+      lastName: payload.lastName,
+      email: payload.email,
+      phone: payload.phone,
+      purpose: payload.purpose,
+      childName: payload.childName,
+      country: payload.country,
+      message: payload.message,
+    })
+  }
+  return result
 }

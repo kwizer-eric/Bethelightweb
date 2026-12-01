@@ -1,3 +1,4 @@
+import { sendNewsletterWelcome } from './emailApi'
 import { supabase, supabaseConfigError } from './supabase'
 
 export type NewsletterSubscriber = {
@@ -22,10 +23,16 @@ export async function subscribeNewsletter(email: string): Promise<string | null>
     email: normalized,
   })
 
-  if (!error) return null
+  if (!error) {
+    void sendNewsletterWelcome(normalized)
+    return null
+  }
 
   // Already on the list, treat as success for the visitor
-  if (error.code === '23505') return null
+  if (error.code === '23505') {
+    void sendNewsletterWelcome(normalized)
+    return null
+  }
 
   return error.message
 }
